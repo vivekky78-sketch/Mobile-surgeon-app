@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mobile Surgeon Haridwar</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#0A0A0A;color:#fff;padding:16px;padding-bottom:100px}
+.top{display:flex;justify-content:space-between;align-items:center}
+.logo{font-weight:900;font-size:22px;line-height:1}.logo small{display:block;color:#E53935;font-size:10px;letter-spacing:3px;margin-top:3px}
+.call{background:#E53935;color:#fff;padding:9px 14px;border-radius:20px;text-decoration:none;font-weight:bold;font-size:13px}
+.numbar{background:#1A1A1A;border:1px solid #E53935;border-radius:12px;padding:10px;text-align:center;margin-top:12px;font-size:14px;font-weight:bold}
+.numbar a{color:#fff;text-decoration:none}
+h1{font-size:29px;margin:16px 0 2px;line-height:1.2}h1 span{color:#E53935}
+.search{width:100%;padding:13px;border-radius:12px;border:none;background:#1A1A1A;color:#fff;margin:12px 0;font-size:14px}
+.banner{background:linear-gradient(135deg,#1A1A1A,#3A0000);border-radius:20px;padding:20px}
+.btn{background:#E53935;color:#fff;border:none;padding:13px;border-radius:10px;font-weight:bold;margin-top:10px;width:100%;font-size:16px}
+.btn2{background:#fff;color:#000;border:none;padding:13px;border-radius:10px;font-weight:bold;width:100%;font-size:15px;margin-top:8px}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px;margin:12px 0}
+.card{background:#1A1A1A;border-radius:15px;padding:12px 4px;text-align:center;font-size:11px;cursor:pointer}
+.card div{font-size:26px}.card b{display:block;margin:5px 0 2px;font-size:11px}.card span{color:#aaa;font-size:10px}
+.box{background:#1A1A1A;border-radius:15px;padding:16px;margin:12px 0}
+input,select,textarea{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:none;background:#2A2A2A;color:#fff;font-size:14px}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#111;display:flex;justify-content:space-around;padding:12px 0;border-top:1px solid #333;z-index:99}
+.nav a{color:#888;text-decoration:none;font-size:12px;text-align:center}.nav a.active{color:#E53935}
+.page{display:none}.page.active{display:block}
+.store{background:#1A1A1A;border-radius:15px;padding:16px;line-height:1.6}
+.pageHeader{background:#E53935;border-radius:15px;padding:18px;margin-bottom:12px;text-align:center}
+.pageHeader h2{font-size:26px}.pageHeader p{font-size:13px;opacity:.9}
+</style></head><body>
+
+<!-- HOME -->
+<div id="home" class="page active">
+<div class="top"><div class="logo">Mobile Surgeon<small>MOBILE REPAIR SHOP</small></div><a class="call" href="tel:+918865828819">📞 Call</a></div>
+<div class="numbar">📞 <a href="tel:+918865828819">+91 88658 28819</a> • <a style="color:#25D366" href="https://wa.me/918865828819">WhatsApp Karo</a></div>
+<p style="color:#aaa;margin-top:14px">Hello, Welcome Back 👋</p>
+<h1>What needs <span>fixing</span><br>today?</h1>
+<input class="search" placeholder="🔍 Search for repair, brand, model...">
+<div class="banner"><small style="color:#E53935;font-weight:bold">FAST • RELIABLE • GENUINE</small><h2 style="font-size:27px;margin:6px 0">Expert <span style="color:#E53935">Repair</span></h2><p style="color:#ccc;font-size:13px">Screen, Battery, Software & More</p><button class="btn" onclick="show('book')">Book Repair →</button><p style="font-size:11px;color:#aaa;margin-top:8px">Same Day Service • 90 Days Warranty • Mobile Surgeon Haridwar</p></div>
+<div style="display:flex;gap:10px;margin-top:12px"><div class="box" style="flex:1;background:#E53935" onclick="show('book')"><b>Book Repair</b><br><small>Schedule pickup or store visit</small></div><div class="box" style="flex:1" onclick="show('track')"><b>Repair Tracking</b><br><small>Track your repair live</small></div></div>
+<h3 style="margin:10px 0">Our Services • See All</h3>
+<div class="grid">
+<div class="card" onclick="bookService('Screen Repair')"><div>📱</div><b>Screen Repair</b><span>From ₹999</span></div>
+<div class="card" onclick="bookService('Battery')"><div>🔋</div><b>Battery</b><span>From ₹699</span></div>
+<div class="card" onclick="bookService('Water Damage')"><div>💧</div><b>Water Damage</b><span>From ₹799</span></div>
+<div class="card" onclick="bookService('Chip Level')"><div>🔧</div><b>Chip Level</b><span>From ₹1,499</span></div>
+<div class="card" onclick="bookService('Software')"><div>⚙️</div><b>Software</b><span>From ₹499</span></div>
+<div class="card" onclick="bookService('Camera')"><div>📷</div><b>Camera</b><span>From ₹899</span></div>
+<div class="card" onclick="bookService('Charging Port')"><div>🔌</div><b>Charging Port</b><span>From ₹599</span></div>
+<div class="card" onclick="bookService('Speaker & Mic')"><div>🔊</div><b>Speaker & Mic</b><span>From ₹499</span></div>
+</div>
+<div class="box"><b>Have a Repair ID?</b><p style="color:#aaa;font-size:13px">Enter ID to check live status</p><input id="trackId" placeholder="Enter Repair ID / Mobile Number"><button class="btn" onclick="trackHome()">Track Now</button><p id="trackResult" style="margin-top:10px"></p></div>
+<div class="store"><b>Visit Our Store</b><p style="color:#ccc;font-size:14px;margin:6px 0"><b>Mobile Surgeon Haridwar</b><br>Old Ranipur Moor, Inside Mobile Station,<br>Haridwar, Uttarakhand 249401<br>📞 +91 88658 28819<br>🕙 Open Daily 10 AM - 9 PM<br>⭐ 4.9 Rating • 1200+ Repairs</p><a class="call" href="tel:+918865828819">Call Now</a> <a class="call" style="background:#25D366" href="https://wa.me/918865828819">WhatsApp</a></div>
+</div>
+
+<!-- BOOK - AB BILKUL ALAG DIKHEGA -->
+<div id="book" class="page">
+<div class="pageHeader"><h2>📖 BOOK A REPAIR</h2><p>Mobile Surgeon Haridwar • +91 88658 28819</p></div>
+<p style="text-align:center;color:#aaa;margin-bottom:10px">Form bharo, WhatsApp pe booking ho jayegi</p>
+<input id="name" placeholder="Your Name"><input id="phone" placeholder="Mobile Number"><input id="model" placeholder="Phone Model (e.g. iPhone 13)">
+<select id="service"><option>Screen Repair - ₹999</option><option>Battery - ₹699</option><option>Water Damage - ₹799</option><option>Chip Level - ₹1,499</option><option>Software - ₹499</option><option>Camera - ₹899</option><option>Charging Port - ₹599</option><option>Speaker & Mic - ₹499</option></select>
+<textarea id="problem" placeholder="Problem likho..."></textarea>
+<button class="btn" onclick="bookWhatsApp()">Book on WhatsApp</button>
+<button class="btn2" onclick="window.location.href='tel:+918865828819'">📞 Call karke Book Karo</button>
+<div class="box" style="text-align:center">📍 Old Ranipur Moor, Inside Mobile Station, Haridwar 249401<br>📞 +91 88658 28819 • 🕙 10 AM - 9 PM</div>
+<button class="btn2" onclick="show('home')">← Back to Home</button>
+</div>
+
+<!-- TRACK -->
+<div id="track" class="page">
+<div class="pageHeader" style="background:#111;border:1px solid #E53935"><h2>🔍 TRACK REPAIR</h2><p>Mobile Surgeon Haridwar • +91 88658 28819</p></div>
+<input id="trackNum" placeholder="Mobile Number / Repair ID"><button class="btn" onclick="track2()">Check Status</button>
+<div id="trackResult2" class="box" style="display:none"></div>
+<div class="box">Kuch samajh na aaye to Call karo:<br><b>📞 +91 88658 28819</b></div>
+<button class="btn2" onclick="show('home')">← Back to Home</button>
+</div>
+
+<!-- PROFILE -->
+<div id="profile" class="page">
+<div class="pageHeader"><h2>👤 MY PROFILE / SHOP</h2><p>Mobile Surgeon Haridwar</p></div>
+<div style="text-align:center"><div style="width:80px;height:80px;background:#E53935;border-radius:50%;margin:auto;line-height:80px;font-size:30px;font-weight:bold">MS</div><h2 style="margin-top:10px">Mobile Surgeon Haridwar</h2><p style="color:#aaa">Old Ranipur Moor, Inside Mobile Station,<br>Haridwar, Uttarakhand 249401<br>📞 +91 88658 28819</p><p style="margin-top:8px">⭐ 4.9 Rating • 1200+ Repairs • 🕙 10 AM - 9 PM</p></div>
+<div class="box">📞 +91 88658 28819<br><br><a class="call" href="tel:+918865828819">Call Now</a></div>
+<div class="box">💬 WhatsApp Karo<br><br><a class="call" style="background:#25D366" href="https://wa.me/918865828819">WhatsApp Karo</a></div>
+<div class="box">📍 Address<br>Old Ranipur Moor, Inside Mobile Station, Haridwar, Uttarakhand 249401</div>
+</div>
+
+<div class="nav">
+<a href="#" id="nav-home" class="active" onclick="show('home');return false">🏠<br>Home</a>
+<a href="#" id="nav-book" onclick="show('book');return false">📖<br>Book Repair</a>
+<a href="#" id="nav-track" onclick="show('track');return false">🔍<br>Track</a>
+<a href="#" id="nav-profile" onclick="show('profile');return false">👤<br>Profile</a>
+</div>
+<script>
+function show(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.nav a').forEach(a=>a.classList.remove('active'));let n=document.getElementById('nav-'+id);if(n)n.classList.add('active');window.scrollTo(0,0)}
+function bookService(s){show('book');let sel=document.getElementById('service');for(let o of sel.options){if(o.text.includes(s)){sel.value=o.text;break}}}
+function bookWhatsApp(){let m="Hi Mobile Surgeon Haridwar!%0AName: "+document.getElementById('name').value+"%0AMobile: "+document.getElementById('phone').value+"%0AModel: "+document.getElementById('model').value+"%0AService: "+document.getElementById('service').value+"%0AProblem: "+document.getElementById('problem').value;window.open("https://wa.me/918865828819?text="+encodeURIComponent(m),"_blank")}
+function trackHome(){let v=document.getElementById('trackId').value;document.getElementById('trackResult').innerHTML=v?"✅ Repair Received<br>🔧 Repairing Chal Rahi Hai<br>⏳ Aaj shaam 6 baje tak ready<br>📍 Mobile Surgeon, Old Ranipur Moor<br>📞 +91 88658 28819":"Please ID / Number daalo"}
+function track2(){let v=document.getElementById('trackNum').value;let d=document.getElementById('trackResult2');d.style.display='block';d.innerHTML=v?"✅ Repair Received<br>🔧 Repairing Chal Rahi Hai<br>⏳ Aaj shaam 6 baje tak ready<br>📍 Mobile Surgeon, Old Ranipur Moor<br>📞 +91 88658 28819":"Please Number daalo"}
+</script></body></html>
