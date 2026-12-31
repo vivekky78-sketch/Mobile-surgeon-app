@@ -15,6 +15,8 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border-radius:10px;bo
 .nav a{color:#888;text-decoration:none;font-size:12px;text-align:center}.nav a.active{color:#E53935}
 .page{display:none}.page.active{display:block}
 .link{color:#E53935;text-align:center;margin-top:10px;cursor:pointer}
+.tabBtn{background:#2A2A2A;color:#fff;border:none;padding:10px 14px;border-radius:20px;margin:3px;cursor:pointer}.tabBtn.on{background:#E53935}
+.smallBtn{background:#333;color:#fff;border:none;padding:7px 10px;border-radius:8px;margin:3px 2px;cursor:pointer}.smallBtn.red{background:#E53935}
 </style></head><body>
 
 <div id="authPage">
@@ -42,23 +44,44 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border-radius:10px;bo
 
 <div id="home" class="page active">
 <h1>What needs <span style="color:#E53935">fixing</span><br>today?</h1>
+<img id="shopPhoto" style="width:100%;border-radius:15px;display:none" src="">
 <div class="card" style="background:#E53935" onclick="show('book')"><b>📖 Book Repair</b><br><small>Schedule pickup or store visit</small></div>
 <div class="card" onclick="show('mybook')"><b>📦 My Bookings</b><br><small>Apni Booking ka Status dekho</small></div>
-<div class="card" id="adminCard" style="display:none;border:1px solid #E53935" onclick="show('admin')"><b>🛠️ Admin Panel</b><br><small>Saari Bookings + Status Update</small></div>
-<div class="card">📍 Old Ranipur Moor, Inside Mobile Station, Haridwar 249401<br>📞 +91 88658 28819 • 🕙 10 AM - 9 PM</div>
+<div class="card" id="adminCard" style="display:none;border:1px solid #E53935" onclick="show('admin')"><b>🛠️ Admin Panel - FULL CONTROL</b><br><small>Bookings, Services, Shop, Customers - Sab Edit Karo</small></div>
+<div class="card" id="shopInfoCard">📍 Old Ranipur Moor, Inside Mobile Station, Haridwar 249401<br>📞 +91 88658 28819 • 🕙 10 AM - 9 PM</div>
 </div>
 
 <div id="book" class="page">
 <h1>Book Repair</h1>
 <input id="model" placeholder="Phone Model - e.g. iPhone 13">
-<select id="service"><option>Screen Repair - ₹999</option><option>Battery - ₹699</option><option>Water Damage - ₹799</option><option>Chip Level - ₹1,499</option><option>Software - ₹499</option><option>Camera - ₹899</option><option>Charging Port - ₹599</option><option>Speaker & Mic - ₹499</option></select>
+<select id="service"></select>
 <textarea id="problem" placeholder="Problem likho..."></textarea>
 <button class="btn" onclick="bookRepair()">Book Karo</button>
 <p id="bookMsg" style="margin-top:10px"></p>
 </div>
 
 <div id="mybook" class="page"><h1>My Bookings</h1><div id="myList"><p style="color:#aaa">Loading...</p></div></div>
-<div id="admin" class="page"><h1>Admin - All Bookings</h1><div id="adminList"></div></div>
+
+<div id="admin" class="page">
+<h1>Admin - Full Control</h1>
+<button class="tabBtn on" id="t1" onclick="adminTab('bookings')">📦 Bookings</button>
+<button class="tabBtn" id="t2" onclick="adminTab('services')">💰 Services / Price</button>
+<button class="tabBtn" id="t3" onclick="adminTab('shop')">🏪 Shop / Photo</button>
+<button class="tabBtn" id="t4" onclick="adminTab('customers')">👥 Customers</button>
+
+<div id="adminBookings"><div id="adminList"></div></div>
+
+<div id="adminServices" style="display:none">
+<div class="card"><b>Nayi Service Add Karo</b><input id="newSvcName" placeholder="Service Naam - e.g. Screen Repair"><input id="newSvcPrice" placeholder="Price - e.g. 999" inputmode="numeric"><button class="btn" onclick="addService()">+ Add Service</button></div>
+<div id="svcList"></div>
+</div>
+
+<div id="adminShop" style="display:none">
+<div class="card"><b>Shop Edit Karo</b><input id="editPhoto" placeholder="Shop Photo Link - Image URL"><input id="editAddr" placeholder="Address"><input id="editPhone" placeholder="Phone"><input id="editTime" placeholder="Timing - e.g. 10 AM - 9 PM"><button class="btn" onclick="saveShop()">Save Shop Info</button><p id="shopMsg" style="margin-top:8px"></p></div>
+</div>
+
+<div id="adminCustomers" style="display:none"><div id="custList"></div></div>
+</div>
 
 <div class="nav">
 <a href="#" class="active" onclick="show('home');return false">🏠<br>Home</a>
@@ -71,50 +94,46 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border-radius:10px;bo
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,collection,addDoc,query,where,getDocs,doc,updateDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,collection,addDoc,query,where,getDocs,doc,updateDoc,deleteDoc,serverTimestamp,getDoc,setDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const firebaseConfig={apiKey:"AIzaSyDYl5qgQQ0MqujQfzOp40bYs_-bE_hWlMw",authDomain:"mobile-surgeon-e02d4.firebaseapp.com",projectId:"mobile-surgeon-e02d4",storageBucket:"mobile-surgeon-e02d4.firebasestorage.app",messagingSenderId:"41528791897",appId:"1:41528791897:web:d66f083744b608ba957248",measurementId:"G-GFTX37LE64"};
 const app=initializeApp(firebaseConfig);
 const auth=getAuth(app); const db=getFirestore(app);
 const ADMIN_EMAIL="admin@mobilesurgeon.app"; const ADMIN_PASS="Admin@123";
 let isSignup=false, currentUser=null, currentMobile="", currentName="", isAdmin=false;
+let services=[{name:"Screen Repair",price:999},{name:"Battery",price:699},{name:"Water Damage",price:799},{name:"Chip Level",price:1499},{name:"Software",price:499},{name:"Camera",price:899},{name:"Charging Port",price:599},{name:"Speaker & Mic",price:499}];
+let shop={photo:"",addr:"Old Ranipur Moor, Inside Mobile Station, Haridwar 249401",phone:"+91 88658 28819",time:"10 AM - 9 PM"};
+
+async function loadSettings(){
+try{let s=await getDoc(doc(db,"settings","main")); if(s.exists()){let d=s.data(); if(d.services) services=d.services; if(d.shop) shop=d.shop;}}catch(e){}
+let sel=document.getElementById('service'); sel.innerHTML=""; services.forEach(x=>{let o=document.createElement('option'); o.text=x.name+" - ₹"+x.price; o.value=x.name+" - ₹"+x.price; sel.appendChild(o);});
+document.getElementById('shopInfoCard').innerHTML="📍 "+shop.addr+"<br>📞 "+shop.phone+" • 🕙 "+shop.time;
+if(shop.photo){let im=document.getElementById('shopPhoto'); im.src=shop.photo; im.style.display='block';}
+document.getElementById('editPhoto').value=shop.photo||""; document.getElementById('editAddr').value=shop.addr; document.getElementById('editPhone').value=shop.phone; document.getElementById('editTime').value=shop.time;
+let sl=document.getElementById('svcList'); sl.innerHTML=""; services.forEach((x,i)=>{sl.innerHTML+=`<div class="card"><b>${x.name} - ₹${x.price}</b><br><input id="sn${i}" value="${x.name}"><input id="sp${i}" value="${x.price}" inputmode="numeric"><button class="smallBtn" onclick="editService(${i})">Save Edit</button><button class="smallBtn red" onclick="delService(${i})">Delete</button></div>`;});
+}
+loadSettings();
+window.saveShop=async()=>{shop={photo:document.getElementById('editPhoto').value,addr:document.getElementById('editAddr').value,phone:document.getElementById('editPhone').value,time:document.getElementById('editTime').value}; await setDoc(doc(db,"settings","main"),{services,shop},{merge:true}); loadSettings(); document.getElementById('shopMsg').innerText="✅ Shop Save ho gaya!";};
+window.addService=async()=>{let n=document.getElementById('newSvcName').value; let p=Number(document.getElementById('newSvcPrice').value); if(!n||!p) return alert("Naam + Price daalo"); services.push({name:n,price:p}); await setDoc(doc(db,"settings","main"),{services,shop},{merge:true}); loadSettings();};
+window.editService=async(i)=>{services[i]={name:document.getElementById('sn'+i).value,price:Number(document.getElementById('sp'+i).value)}; await setDoc(doc(db,"settings","main"),{services,shop},{merge:true}); loadSettings(); alert("Service update ho gayi");};
+window.delService=async(i)=>{if(!confirm("Delete karu?"))return; services.splice(i,1); await setDoc(doc(db,"settings","main"),{services,shop},{merge:true}); loadSettings();};
+window.adminTab=(t)=>{['bookings','services','shop','customers'].forEach((x,i)=>{document.getElementById('admin'+x.charAt(0).toUpperCase()+x.slice(1)).style.display=(x==t?"block":"none"); document.getElementById('t'+(i+1)).classList.toggle('on',x==t);}); if(t=='bookings') loadAdmin(); if(t=='customers') loadCustomers();};
+
 window.toggleAdmin=(on)=>{document.getElementById('custBox').style.display=on?"none":"block";document.getElementById('adminBox').style.display=on?"block":"none";document.getElementById('adminLink').style.display=on?"none":"block";document.getElementById('authTitle').innerText=on?"Admin Login":"Login Karo";}
-window.doAdminLogin=()=>{
-let e=document.getElementById('adminEmail').value.trim(); let p=document.getElementById('adminPass').value;
-if(e==ADMIN_EMAIL && p==ADMIN_PASS){isAdmin=true; localStorage.setItem("ms_admin","1"); showApp("Admin");} else{document.getElementById('authMsg').innerText="Galat Admin Email / Password";}};
-function showApp(name){document.getElementById('authPage').style.display='none';document.getElementById('appPage').style.display='block';document.getElementById('userInfo').innerText="Hi, "+name; if(isAdmin){document.getElementById('adminCard').style.display='block';document.getElementById('navAdmin').style.display='block'; loadAdmin(); show('admin');} else{loadMyBookings();}}
+window.doAdminLogin=()=>{let e=document.getElementById('adminEmail').value.trim(); let p=document.getElementById('adminPass').value; if(e==ADMIN_EMAIL && p==ADMIN_PASS){isAdmin=true; localStorage.setItem("ms_admin","1"); showApp("Admin");} else{document.getElementById('authMsg').innerText="Galat Admin Email / Password";}};
+function showApp(name){document.getElementById('authPage').style.display='none';document.getElementById('appPage').style.display='block';document.getElementById('userInfo').innerText="Hi, "+name; if(isAdmin){document.getElementById('adminCard').style.display='block';document.getElementById('navAdmin').style.display='block'; loadAdmin(); loadCustomers(); show('admin');} else{loadMyBookings();}}
 window.toggleAuth=()=>{isSignup=!isSignup;document.getElementById('authTitle').innerText=isSignup?"Signup Karo":"Login Karo";document.getElementById('authBtn').innerText=isSignup?"Signup":"Login";document.getElementById('toggleTxt').innerText=isSignup?"Pehle se Account hai? Login Karo":"Naya ho? Signup Karo";document.getElementById('nameBox').style.display=isSignup?"block":"none";}
-window.doAuth=async()=>{
-let m=document.getElementById('authMobile').value.trim(); let p=document.getElementById('authPass').value; let n=document.getElementById('authName').value.trim();
-if(m.length!=10){document.getElementById('authMsg').innerText="10 Digit Mobile daalo";return;}
-if(p.length<6){document.getElementById('authMsg').innerText="Password kam se kam 6 digit ka rakho";return;}
-let email=m+"@mobilesurgeon.app";
-try{
-if(isSignup){ if(!n){document.getElementById('authMsg').innerText="Naam daalo";return;} let u=await createUserWithEmailAndPassword(auth,email,p); await addDoc(collection(db,"users"),{uid:u.user.uid,name:n,mobile:m}); document.getElementById('authMsg').innerText="Signup ho gaya! Ab Login karo"; toggleAuth();}
-else{ await signInWithEmailAndPassword(auth,email,p); }
-}catch(e){document.getElementById('authMsg').innerText=e.message.replace("Firebase: ","");}};
+window.doAuth=async()=>{let m=document.getElementById('authMobile').value.trim(); let p=document.getElementById('authPass').value; let n=document.getElementById('authName').value.trim(); if(m.length!=10){document.getElementById('authMsg').innerText="10 Digit Mobile daalo";return;} if(p.length<6){document.getElementById('authMsg').innerText="Password kam se kam 6 digit ka rakho";return;} let email=m+"@mobilesurgeon.app"; try{if(isSignup){ if(!n){document.getElementById('authMsg').innerText="Naam daalo";return;} let u=await createUserWithEmailAndPassword(auth,email,p); await addDoc(collection(db,"users"),{uid:u.user.uid,name:n,mobile:m}); document.getElementById('authMsg').innerText="Signup ho gaya! Ab Login karo"; toggleAuth();} else{ await signInWithEmailAndPassword(auth,email,p); }}catch(e){document.getElementById('authMsg').innerText=e.message.replace("Firebase: ","");}};
 window.logout=()=>{isAdmin=false; localStorage.removeItem("ms_admin"); signOut(auth); document.getElementById('authPage').style.display='block';document.getElementById('appPage').style.display='none'; document.getElementById('adminCard').style.display='none';document.getElementById('navAdmin').style.display='none';};
 if(localStorage.getItem("ms_admin")=="1"){isAdmin=true; showApp("Admin");}
-onAuthStateChanged(auth,async(user)=>{
-if(user && !isAdmin){currentUser=user; currentMobile=user.email.split('@')[0];
-let q=query(collection(db,"users"),where("uid","==",user.uid)); let s=await getDocs(q); if(!s.empty) currentName=s.docs[0].data().name;
-showApp(currentName||currentMobile);
-}});
+onAuthStateChanged(auth,async(user)=>{if(user && !isAdmin){currentUser=user; currentMobile=user.email.split('@')[0]; let q=query(collection(db,"users"),where("uid","==",user.uid)); let s=await getDocs(q); if(!s.empty) currentName=s.docs[0].data().name; showApp(currentName||currentMobile);}});
 window.show=(id)=>{document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active'); if(id=='mybook' && !isAdmin) loadMyBookings(); if(id=='admin' && isAdmin) loadAdmin(); window.scrollTo(0,0);}
-window.bookRepair=async()=>{
-if(isAdmin){document.getElementById('bookMsg').innerText="Admin se Booking nahi hoti, Customer Login se karo";return;}
-let model=document.getElementById('model').value; let service=document.getElementById('service').value; let problem=document.getElementById('problem').value;
-if(!model){document.getElementById('bookMsg').innerText="Model daalo";return;}
-await addDoc(collection(db,"bookings"),{uid:currentUser.uid,name:currentName,mobile:currentMobile,model,service,problem,status:"Pending",createdAt:serverTimestamp()});
-document.getElementById('bookMsg').innerText="✅ Booking ho gayi! My Bookings me Status dekho"; document.getElementById('model').value=""; document.getElementById('problem').value=""; loadMyBookings();};
-async function loadMyBookings(){
-if(!currentUser) return;
-let q=query(collection(db,"bookings"),where("uid","==",currentUser.uid)); let s=await getDocs(q); let html="";
-if(s.empty) html="<p style='color:#aaa'>Abhi koi Booking nahi hai. Book Repair karo.</p>";
-s.forEach(d=>{let b=d.data(); html+=`<div class="card"><b>${b.model}</b> - ${b.service}<br><small>${b.problem||''}</small><br><br><span class="badge ${b.status}">${b.status}</span> <small>• ${b.mobile}</small></div>`});
-document.getElementById('myList').innerHTML=html;}
-async function loadAdmin(){
-let s=await getDocs(collection(db,"bookings")); let html=""; if(s.empty) html="<p style='color:#aaa'>Koi Booking nahi</p>";
-s.forEach(d=>{let b=d.data(); html+=`<div class="card"><b>${b.name||''} - ${b.mobile}</b><br>${b.model} - ${b.service}<br><small>${b.problem||''}</small><br><br><select onchange="updateStatus('${d.id}',this.value)"><option ${b.status=='Pending'?'selected':''}>Pending</option><option ${b.status=='Received'?'selected':''}>Received</option><option ${b.status=='Repairing'?'selected':''}>Repairing</option><option ${b.status=='Ready'?'selected':''}>Ready</option><option ${b.status=='Delivered'?'selected':''}>Delivered</option></select></div>`});
-document.getElementById('adminList').innerHTML=html;}
-window.updateStatus=async(id,st)=>{await updateDoc(doc(db,"bookings",id),{status:st}); alert("Status update ho gaya: "+st); loadAdmin();}
+window.bookRepair=async()=>{if(isAdmin){document.getElementById('bookMsg').innerText="Admin se Booking nahi hoti";return;} let model=document.getElementById('model').value; let service=document.getElementById('service').value; let problem=document.getElementById('problem').value; if(!model){document.getElementById('bookMsg').innerText="Model daalo";return;} await addDoc(collection(db,"bookings"),{uid:currentUser.uid,name:currentName,mobile:currentMobile,model,service,problem,status:"Pending",createdAt:serverTimestamp()}); document.getElementById('bookMsg').innerText="✅ Booking ho gayi!"; document.getElementById('model').value=""; document.getElementById('problem').value=""; loadMyBookings();};
+async function loadMyBookings(){if(!currentUser) return; let q=query(collection(db,"bookings"),where("uid","==",currentUser.uid)); let s=await getDocs(q); let html=""; if(s.empty) html="<p style='color:#aaa'>Abhi koi Booking nahi hai.</p>"; s.forEach(d=>{let b=d.data(); html+=`<div class="card"><b>${b.model}</b> - ${b.service}<br><small>${b.problem||''}</small><br><br><span class="badge ${b.status}">${b.status}</span></div>`}); document.getElementById('myList').innerHTML=html;}
+async function loadAdmin(){let s=await getDocs(collection(db,"bookings")); let html=""; if(s.empty) html="<p style='color:#aaa'>Koi Booking nahi</p>"; s.forEach(d=>{let b=d.data(); html+=`<div class="card"><b>${b.name||''} - ${b.mobile}</b><br><input id="bm${d.id}" value="${b.model}"><input id="bp${d.id}" value="${b.problem||''}"><select id="bs${d.id}"><option ${b.status=='Pending'?'selected':''}>Pending</option><option ${b.status=='Received'?'selected':''}>Received</option><option ${b.status=='Repairing'?'selected':''}>Repairing</option><option ${b.status=='Ready'?'selected':''}>Ready</option><option ${b.status=='Delivered'?'selected':''}>Delivered</option></select><br><button class="smallBtn" onclick="saveBooking('${d.id}')">Save Edit</button><button class="smallBtn red" onclick="delBooking('${d.id}')">Delete Booking</button></div>`}); document.getElementById('adminList').innerHTML=html;}
+window.saveBooking=async(id)=>{await updateDoc(doc(db,"bookings",id),{model:document.getElementById('bm'+id).value,problem:document.getElementById('bp'+id).value,status:document.getElementById('bs'+id).value}); alert("Booking update ho gayi"); loadAdmin();};
+window.delBooking=async(id)=>{if(!confirm("Booking delete karu?"))return; await deleteDoc(doc(db,"bookings",id)); loadAdmin();};
+async function loadCustomers(){let s=await getDocs(collection(db,"users")); let html=""; if(s.empty) html="<p style='color:#aaa'>Koi Customer nahi</p>"; s.forEach(d=>{let u=d.data(); html+=`<div class="card"><b>${u.name}</b> - ${u.mobile}<br><input id="cn${d.id}" value="${u.name}"><input id="cm${d.id}" value="${u.mobile}"><br><button class="smallBtn" onclick="saveCust('${d.id}')">Save Edit</button><button class="smallBtn red" onclick="delCust('${d.id}')">Delete Customer</button></div>`}); document.getElementById('custList').innerHTML=html;}
+window.saveCust=async(id)=>{await updateDoc(doc(db,"users",id),{name:document.getElementById('cn'+id).value,mobile:document.getElementById('cm'+id).value}); alert("Customer update ho gaya"); loadCustomers();};
+window.delCust=async(id)=>{if(!confirm("Customer delete karu? Uska account data delete hoga."))return; await deleteDoc(doc(db,"users",id)); loadCustomers();};
+window.updateStatus=async(id,st)=>{await updateDoc(doc(db,"bookings",id),{status:st}); loadAdmin();};
 </script></body></html>
