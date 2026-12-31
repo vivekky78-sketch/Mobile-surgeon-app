@@ -17,6 +17,19 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border-radius:10px;bo
 .link{color:#E53935;text-align:center;margin-top:10px;cursor:pointer}
 .tabBtn{background:#2A2A2A;color:#fff;border:none;padding:10px 14px;border-radius:20px;margin:3px;cursor:pointer}.tabBtn.on{background:#E53935}
 .smallBtn{background:#333;color:#fff;border:none;padding:7px 10px;border-radius:8px;margin:3px 2px;cursor:pointer}.smallBtn.red{background:#E53935}
+/* NEW PREMIUM HOME ONLY */
+.hero{position:relative;border-radius:20px;overflow:hidden;margin:14px 0 12px;background:#1A1A1A}
+.hero img{width:100%;height:210px;object-fit:cover;display:block}
+.heroOverlay{position:absolute;left:0;right:0;bottom:0;padding:16px;background:linear-gradient(transparent,rgba(0,0,0,.9))}
+.heroOverlay h2{font-size:24px;line-height:1.1}.heroOverlay p{font-size:13px;color:#ddd;margin-top:4px}
+.pill{display:inline-block;background:#E53935;padding:5px 10px;border-radius:20px;font-size:11px;font-weight:bold;margin-bottom:8px}
+.quickGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.quickCard{background:#1A1A1A;border-radius:16px;padding:14px;text-align:left;cursor:pointer;border:1px solid #2A2A2A}
+.quickCard b{font-size:14px}.quickCard small{color:#aaa;font-size:12px}
+.quickCard span{font-size:22px;display:block;margin-bottom:6px}
+.bookBig{background:#E53935;border-radius:16px;padding:16px;margin:12px 0;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+.bookBig b{font-size:18px}.bookBig small{opacity:.9}
+.waBtn{background:#25D366;color:#000;border:none;padding:13px;border-radius:12px;font-weight:900;width:100%;font-size:15px;margin-top:8px;cursor:pointer}
 </style></head><body>
 
 <div id="authPage">
@@ -42,12 +55,26 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border-radius:10px;bo
 <div id="appPage" style="display:none">
 <div style="display:flex;justify-content:space-between;align-items:center"><div class="logo">Mobile Surgeon<small id="userInfo">MOBILE REPAIR SHOP</small></div><button onclick="logout()" style="background:#333;color:#fff;border:none;padding:8px 12px;border-radius:20px">Logout</button></div>
 
+<!-- NEW HOME PAGE - SIRF INTERFACE BADLA HAI, SYSTEM WAHI HAI -->
 <div id="home" class="page active">
-<h1>What needs <span style="color:#E53935">fixing</span><br>today?</h1>
-<img id="shopPhoto" style="width:100%;border-radius:15px;display:none" src="">
-<div class="card" style="background:#E53935" onclick="show('book')"><b>📖 Book Repair</b><br><small>Schedule pickup or store visit</small></div>
-<div class="card" onclick="show('mybook')"><b>📦 My Bookings</b><br><small>Apni Booking ka Status dekho</small></div>
+<div class="hero">
+<img src="https://images.unsplash.com/photo-1592899677977-9c10ca588bbd?w=800&q=80">
+<div class="heroOverlay"><span class="pill">● OPEN NOW • 10 AM - 9 PM</span><h2>Expert Mobile<br>Repair in Haridwar</h2><p>Same-day repair • Genuine parts • 90-day warranty</p></div>
+</div>
+
+<div class="bookBig" onclick="show('book')"><div><b>📖 Book Repair</b><br><small>Schedule pickup or store visit →</small></div><span style="font-size:28px">›</span></div>
+
+<div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px"><b>Quick Services</b><small style="color:#E53935;cursor:pointer" onclick="show('book')">View All →</small></div>
+<div class="quickGrid">
+<div class="quickCard" onclick="quickBook('Screen Repair')"><span>📱</span><b>Screen Repair</b><br><small>From ₹999 • 30 min</small></div>
+<div class="quickCard" onclick="quickBook('Battery')"><span>🔋</span><b>Battery</b><br><small>From ₹699 • 20 min</small></div>
+<div class="quickCard" onclick="quickBook('Water Damage')"><span>💧</span><b>Water Damage</b><br><small>From ₹799 • Same day</small></div>
+<div class="quickCard" onclick="quickBook('Software')"><span>⚙️</span><b>Software</b><br><small>From ₹499 • 30 min</small></div>
+</div>
+
+<div class="card" onclick="show('mybook')"><b>📦 Track My Booking</b><br><small>Apni Booking ka Status dekho →</small></div>
 <div class="card" id="adminCard" style="display:none;border:1px solid #E53935" onclick="show('admin')"><b>🛠️ Admin Panel - FULL CONTROL</b><br><small>Bookings, Services, Shop, Customers - Sab Edit Karo</small></div>
+<button class="waBtn" onclick="window.open('https://wa.me/918865828819?text=Hi Mobile Surgeon, mujhe repair ke baare me puchhna hai','_blank')">💬 WhatsApp Support</button>
 <div class="card" id="shopInfoCard">📍 Old Ranipur Moor, Inside Mobile Station, Haridwar 249401<br>📞 +91 88658 28819 • 🕙 10 AM - 9 PM</div>
 </div>
 
@@ -68,25 +95,22 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border-radius:10px;bo
 <button class="tabBtn" id="t2" onclick="adminTab('services')">💰 Services / Price</button>
 <button class="tabBtn" id="t3" onclick="adminTab('shop')">🏪 Shop / Photo</button>
 <button class="tabBtn" id="t4" onclick="adminTab('customers')">👥 Customers</button>
-
 <div id="adminBookings"><div id="adminList"></div></div>
-
 <div id="adminServices" style="display:none">
 <div class="card"><b>Nayi Service Add Karo</b><input id="newSvcName" placeholder="Service Naam - e.g. Screen Repair"><input id="newSvcPrice" placeholder="Price - e.g. 999" inputmode="numeric"><button class="btn" onclick="addService()">+ Add Service</button></div>
 <div id="svcList"></div>
 </div>
-
 <div id="adminShop" style="display:none">
 <div class="card"><b>Shop Edit Karo</b><input id="editPhoto" placeholder="Shop Photo Link - Image URL"><input id="editAddr" placeholder="Address"><input id="editPhone" placeholder="Phone"><input id="editTime" placeholder="Timing - e.g. 10 AM - 9 PM"><button class="btn" onclick="saveShop()">Save Shop Info</button><p id="shopMsg" style="margin-top:8px"></p></div>
 </div>
-
 <div id="adminCustomers" style="display:none"><div id="custList"></div></div>
 </div>
 
 <div class="nav">
 <a href="#" class="active" onclick="show('home');return false">🏠<br>Home</a>
 <a href="#" onclick="show('book');return false">📖<br>Book</a>
-<a href="#" onclick="show('mybook');return false">📦<br>My Bookings</a>
+<a href="#" onclick="show('mybook');return false">📦<br>Track</a>
+<a href="#" onclick="window.open('https://wa.me/918865828819','_blank');return false">💬<br>Support</a>
 <a href="#" id="navAdmin" style="display:none" onclick="show('admin');return false">🛠️<br>Admin</a>
 </div>
 </div>
@@ -102,22 +126,21 @@ const ADMIN_EMAIL="admin@mobilesurgeon.app"; const ADMIN_PASS="Admin@123";
 let isSignup=false, currentUser=null, currentMobile="", currentName="", isAdmin=false;
 let services=[{name:"Screen Repair",price:999},{name:"Battery",price:699},{name:"Water Damage",price:799},{name:"Chip Level",price:1499},{name:"Software",price:499},{name:"Camera",price:899},{name:"Charging Port",price:599},{name:"Speaker & Mic",price:499}];
 let shop={photo:"",addr:"Old Ranipur Moor, Inside Mobile Station, Haridwar 249401",phone:"+91 88658 28819",time:"10 AM - 9 PM"};
-
 async function loadSettings(){
 try{let s=await getDoc(doc(db,"settings","main")); if(s.exists()){let d=s.data(); if(d.services) services=d.services; if(d.shop) shop=d.shop;}}catch(e){}
 let sel=document.getElementById('service'); sel.innerHTML=""; services.forEach(x=>{let o=document.createElement('option'); o.text=x.name+" - ₹"+x.price; o.value=x.name+" - ₹"+x.price; sel.appendChild(o);});
 document.getElementById('shopInfoCard').innerHTML="📍 "+shop.addr+"<br>📞 "+shop.phone+" • 🕙 "+shop.time;
-if(shop.photo){let im=document.getElementById('shopPhoto'); im.src=shop.photo; im.style.display='block';}
+if(shop.photo){let im=document.getElementById('shopPhoto'); if(im){im.src=shop.photo; im.style.display='block';}}
 document.getElementById('editPhoto').value=shop.photo||""; document.getElementById('editAddr').value=shop.addr; document.getElementById('editPhone').value=shop.phone; document.getElementById('editTime').value=shop.time;
 let sl=document.getElementById('svcList'); sl.innerHTML=""; services.forEach((x,i)=>{sl.innerHTML+=`<div class="card"><b>${x.name} - ₹${x.price}</b><br><input id="sn${i}" value="${x.name}"><input id="sp${i}" value="${x.price}" inputmode="numeric"><button class="smallBtn" onclick="editService(${i})">Save Edit</button><button class="smallBtn red" onclick="delService(${i})">Delete</button></div>`;});
 }
 loadSettings();
+window.quickBook=(name)=>{show('book'); setTimeout(()=>{let sel=document.getElementById('service'); for(let i=0;i<sel.options.length;i++){if(sel.options[i].text.includes(name)){sel.selectedIndex=i;break;}}},100);};
 window.saveShop=async()=>{shop={photo:document.getElementById('editPhoto').value,addr:document.getElementById('editAddr').value,phone:document.getElementById('editPhone').value,time:document.getElementById('editTime').value}; await setDoc(doc(db,"settings","main"),{services,shop},{merge:true}); loadSettings(); document.getElementById('shopMsg').innerText="✅ Shop Save ho gaya!";};
 window.addService=async()=>{let n=document.getElementById('newSvcName').value; let p=Number(document.getElementById('newSvcPrice').value); if(!n||!p) return alert("Naam + Price daalo"); services.push({name:n,price:p}); await setDoc(doc(db,"settings","main"),{services,shop},{merge:true}); loadSettings();};
 window.editService=async(i)=>{services[i]={name:document.getElementById('sn'+i).value,price:Number(document.getElementById('sp'+i).value)}; await setDoc(doc(db,"settings","main"),{services,shop},{merge:true}); loadSettings(); alert("Service update ho gayi");};
 window.delService=async(i)=>{if(!confirm("Delete karu?"))return; services.splice(i,1); await setDoc(doc(db,"settings","main"),{services,shop},{merge:true}); loadSettings();};
 window.adminTab=(t)=>{['bookings','services','shop','customers'].forEach((x,i)=>{document.getElementById('admin'+x.charAt(0).toUpperCase()+x.slice(1)).style.display=(x==t?"block":"none"); document.getElementById('t'+(i+1)).classList.toggle('on',x==t);}); if(t=='bookings') loadAdmin(); if(t=='customers') loadCustomers();};
-
 window.toggleAdmin=(on)=>{document.getElementById('custBox').style.display=on?"none":"block";document.getElementById('adminBox').style.display=on?"block":"none";document.getElementById('adminLink').style.display=on?"none":"block";document.getElementById('authTitle').innerText=on?"Admin Login":"Login Karo";}
 window.doAdminLogin=()=>{let e=document.getElementById('adminEmail').value.trim(); let p=document.getElementById('adminPass').value; if(e==ADMIN_EMAIL && p==ADMIN_PASS){isAdmin=true; localStorage.setItem("ms_admin","1"); showApp("Admin");} else{document.getElementById('authMsg').innerText="Galat Admin Email / Password";}};
 function showApp(name){document.getElementById('authPage').style.display='none';document.getElementById('appPage').style.display='block';document.getElementById('userInfo').innerText="Hi, "+name; if(isAdmin){document.getElementById('adminCard').style.display='block';document.getElementById('navAdmin').style.display='block'; loadAdmin(); loadCustomers(); show('admin');} else{loadMyBookings();}}
