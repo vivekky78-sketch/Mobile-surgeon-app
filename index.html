@@ -20,11 +20,20 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border-radius:10px;bo
 <div id="authPage">
 <div class="logo">Mobile Surgeon<small>MOBILE REPAIR SHOP</small></div>
 <h1 id="authTitle">Login Karo</h1>
+<div id="custBox">
 <div id="nameBox" style="display:none"><input id="authName" placeholder="Apna Naam"></div>
 <input id="authMobile" placeholder="Mobile Number - 10 Digit" maxlength="10" inputmode="numeric">
 <input id="authPass" type="password" placeholder="Password">
 <button class="btn" onclick="doAuth()" id="authBtn">Login</button>
 <p class="link" onclick="toggleAuth()" id="toggleTxt">Naya ho? Signup Karo</p>
+</div>
+<div id="adminBox" style="display:none">
+<input id="adminEmail" placeholder="Admin Email">
+<input id="adminPass" type="password" placeholder="Admin Password">
+<button class="btn" onclick="doAdminLogin()">Admin Login</button>
+<p class="link" onclick="toggleAdmin(false)">Customer Login pe wapas jao</p>
+</div>
+<p class="link" id="adminLink" onclick="toggleAdmin(true)" style="color:#888">🛠️ Admin Login</p>
 <p id="authMsg" style="text-align:center;color:#ff8a80;margin-top:10px"></p>
 </div>
 
@@ -63,13 +72,16 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border-radius:10px;bo
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {getFirestore,collection,addDoc,query,where,getDocs,doc,updateDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
 const firebaseConfig={apiKey:"AIzaSyDYl5qgQQ0MqujQfzOp40bYs_-bE_hWlMw",authDomain:"mobile-surgeon-e02d4.firebaseapp.com",projectId:"mobile-surgeon-e02d4",storageBucket:"mobile-surgeon-e02d4.firebasestorage.app",messagingSenderId:"41528791897",appId:"1:41528791897:web:d66f083744b608ba957248",measurementId:"G-GFTX37LE64"};
 const app=initializeApp(firebaseConfig);
 const auth=getAuth(app); const db=getFirestore(app);
-const ADMIN_MOBILE="8865828819";
-let isSignup=false, currentUser=null, currentMobile="", currentName="";
-
+const ADMIN_EMAIL="admin@mobilesurgeon.app"; const ADMIN_PASS="Admin@123";
+let isSignup=false, currentUser=null, currentMobile="", currentName="", isAdmin=false;
+window.toggleAdmin=(on)=>{document.getElementById('custBox').style.display=on?"none":"block";document.getElementById('adminBox').style.display=on?"block":"none";document.getElementById('adminLink').style.display=on?"none":"block";document.getElementById('authTitle').innerText=on?"Admin Login":"Login Karo";}
+window.doAdminLogin=()=>{
+let e=document.getElementById('adminEmail').value.trim(); let p=document.getElementById('adminPass').value;
+if(e==ADMIN_EMAIL && p==ADMIN_PASS){isAdmin=true; localStorage.setItem("ms_admin","1"); showApp("Admin");} else{document.getElementById('authMsg').innerText="Galat Admin Email / Password";}};
+function showApp(name){document.getElementById('authPage').style.display='none';document.getElementById('appPage').style.display='block';document.getElementById('userInfo').innerText="Hi, "+name; if(isAdmin){document.getElementById('adminCard').style.display='block';document.getElementById('navAdmin').style.display='block'; loadAdmin(); show('admin');} else{loadMyBookings();}}
 window.toggleAuth=()=>{isSignup=!isSignup;document.getElementById('authTitle').innerText=isSignup?"Signup Karo":"Login Karo";document.getElementById('authBtn').innerText=isSignup?"Signup":"Login";document.getElementById('toggleTxt').innerText=isSignup?"Pehle se Account hai? Login Karo":"Naya ho? Signup Karo";document.getElementById('nameBox').style.display=isSignup?"block":"none";}
 window.doAuth=async()=>{
 let m=document.getElementById('authMobile').value.trim(); let p=document.getElementById('authPass').value; let n=document.getElementById('authName').value.trim();
@@ -80,22 +92,22 @@ try{
 if(isSignup){ if(!n){document.getElementById('authMsg').innerText="Naam daalo";return;} let u=await createUserWithEmailAndPassword(auth,email,p); await addDoc(collection(db,"users"),{uid:u.user.uid,name:n,mobile:m}); document.getElementById('authMsg').innerText="Signup ho gaya! Ab Login karo"; toggleAuth();}
 else{ await signInWithEmailAndPassword(auth,email,p); }
 }catch(e){document.getElementById('authMsg').innerText=e.message.replace("Firebase: ","");}};
-window.logout=()=>signOut(auth);
+window.logout=()=>{isAdmin=false; localStorage.removeItem("ms_admin"); signOut(auth); document.getElementById('authPage').style.display='block';document.getElementById('appPage').style.display='none'; document.getElementById('adminCard').style.display='none';document.getElementById('navAdmin').style.display='none';};
+if(localStorage.getItem("ms_admin")=="1"){isAdmin=true; showApp("Admin");}
 onAuthStateChanged(auth,async(user)=>{
-if(user){currentUser=user; currentMobile=user.email.split('@')[0];
+if(user && !isAdmin){currentUser=user; currentMobile=user.email.split('@')[0];
 let q=query(collection(db,"users"),where("uid","==",user.uid)); let s=await getDocs(q); if(!s.empty) currentName=s.docs[0].data().name;
-document.getElementById('authPage').style.display='none'; document.getElementById('appPage').style.display='block';
-document.getElementById('userInfo').innerText="Hi, "+(currentName||currentMobile);
-if(currentMobile==ADMIN_MOBILE){document.getElementById('adminCard').style.display='block';document.getElementById('navAdmin').style.display='block'; loadAdmin();}
-loadMyBookings();
-}else{document.getElementById('authPage').style.display='block';document.getElementById('appPage').style.display='none';}});
-window.show=(id)=>{document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active'); if(id=='mybook') loadMyBookings(); if(id=='admin') loadAdmin(); window.scrollTo(0,0);}
+showApp(currentName||currentMobile);
+}});
+window.show=(id)=>{document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active'); if(id=='mybook' && !isAdmin) loadMyBookings(); if(id=='admin' && isAdmin) loadAdmin(); window.scrollTo(0,0);}
 window.bookRepair=async()=>{
+if(isAdmin){document.getElementById('bookMsg').innerText="Admin se Booking nahi hoti, Customer Login se karo";return;}
 let model=document.getElementById('model').value; let service=document.getElementById('service').value; let problem=document.getElementById('problem').value;
 if(!model){document.getElementById('bookMsg').innerText="Model daalo";return;}
 await addDoc(collection(db,"bookings"),{uid:currentUser.uid,name:currentName,mobile:currentMobile,model,service,problem,status:"Pending",createdAt:serverTimestamp()});
 document.getElementById('bookMsg').innerText="✅ Booking ho gayi! My Bookings me Status dekho"; document.getElementById('model').value=""; document.getElementById('problem').value=""; loadMyBookings();};
 async function loadMyBookings(){
+if(!currentUser) return;
 let q=query(collection(db,"bookings"),where("uid","==",currentUser.uid)); let s=await getDocs(q); let html="";
 if(s.empty) html="<p style='color:#aaa'>Abhi koi Booking nahi hai. Book Repair karo.</p>";
 s.forEach(d=>{let b=d.data(); html+=`<div class="card"><b>${b.model}</b> - ${b.service}<br><small>${b.problem||''}</small><br><br><span class="badge ${b.status}">${b.status}</span> <small>• ${b.mobile}</small></div>`});
